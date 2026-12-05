@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a140e" />
+    <meta name="robots" content="noindex" />
+    <title>Sönen Ateş · Oyna</title>
+    <meta name="description" content="Tarayıcıda Yunan mitolojisi MMORPG'si. Bu bağlantı her zaman oyunun güncel adresine götürür." />
+    <link rel="icon" href="icon-192.png" />
+    <!--
+      Sabit giriş kapısı: oyunun sunucusu geçici bir tünel adresinde çalışıyor ve adres zaman zaman değişiyor.
+      Bu sayfa target.json'daki güncel adresi okuyup oyuncuyu oraya yönlendirir. Adres, oyun bilgisayarındaki
+      server/publish-link.sh tarafından tünel değiştikçe kendiliğinden güncellenir. Burada oyun dosyası yoktur.
+    -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #050407; color: #efe6d4; font-family: system-ui, "Segoe UI", sans-serif; }
+      body { display: grid; place-items: center; padding: 24px; box-sizing: border-box; text-align: center;
+        background: radial-gradient(ellipse 60% 45% at 50% 45%, rgba(70, 46, 26, .5), transparent 70%), radial-gradient(ellipse at 50% 40%, #0c0a0d, #050407 72%); }
+      .box { max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .emb { width: 72px; height: 72px; margin-bottom: 8px; border-radius: 50%; border: 1px solid rgba(217,178,106,.5); position: relative;
+        box-shadow: 0 0 0 5px rgba(8,6,4,.7), 0 0 0 6px rgba(217,178,106,.16), 0 0 40px rgba(255,150,60,.18);
+        background: radial-gradient(circle at 50% 70%, rgba(160,90,40,.45), rgba(12,9,6,.9) 70%); }
+      .emb::after { content: ""; position: absolute; left: 50%; top: 22%; width: 18px; height: 28px; margin-left: -9px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+        background: radial-gradient(ellipse at 50% 75%, #fff1c4, #ffb347 40%, #d9541e 70%, transparent 78%); animation: f 1.6s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+      @keyframes f { from { transform: scale(1, 1); } to { transform: scale(.92, 1.08); } }
+      h1 { margin: 0; font: 600 22px Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: #f3e3bb; }
+      p { margin: 0; font: 14px/1.55 system-ui, sans-serif; color: rgba(239,230,212,.66); }
+      a.btn, button { margin-top: 14px; display: inline-flex; align-items: center; height: 44px; padding: 0 26px; font: 600 13px Georgia, serif; letter-spacing: .14em;
+        text-transform: uppercase; cursor: pointer; text-decoration: none; color: #f2ddb0;
+        background: linear-gradient(180deg, rgba(58,40,22,.95), rgba(28,19,11,.95)); border: 1px solid rgba(217,178,106,.85); }
+      a.btn:focus-visible, button:focus-visible { outline: 2px solid #d9b26a; outline-offset: 3px; }
+      .dots::after { content: ""; animation: d 1.2s steps(4) infinite; }
+      @keyframes d { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+      [hidden] { display: none !important; }
+      @media (prefers-reduced-motion: reduce) { .emb::after, .dots::after { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <span class="emb" aria-hidden="true"></span>
+      <h1>Sönen Ateş</h1>
+      <p id="msg" class="dots">Hellas'a bağlanılıyor</p>
+      <a id="go" class="btn" hidden>Oyuna gir</a>
+      <button id="retry" type="button" hidden>Yeniden dene</button>
+    </main>
+    <script>
+      // Yedek adres: target.json okunamazsa kullanılır (publish-link.sh ikisini birlikte günceller)
+      var FALLBACK = "https://div-barrel-burning-neither.trycloudflare.com";
+      var msg = document.getElementById("msg"), go = document.getElementById("go"), retry = document.getElementById("retry");
+
+      function target() {
+        return fetch("target.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { return j && /^https:\/\//.test(j.url) ? j.url.replace(/\/+$/, "") : FALLBACK; })
+          .catch(function () { return FALLBACK; });
+      }
+      // sunucu ayakta mı? Çapraz köken izni gerekmesin diye küçük bir simge yüklenir
+      function alive(url) {
+        return new Promise(function (ok) {
+          var img = new Image(), done = false;
+          var t = setTimeout(function () { if (!done) { done = true; ok(false); } }, 8000);
+          img.onload = function () { if (!done) { done = true; clearTimeout(t); ok(true); } };
+          img.onerror = function () { if (!done) { done = true; clearTimeout(t); ok(false); } };
+          img.src = url + "/icons/icon-192.png?t=" + Date.now();
+        });
+      }
+      function run() {
+        msg.className = "dots";
+        msg.textContent = "Hellas'a bağlanılıyor";
+        retry.hidden = go.hidden = true;
+        target().then(function (url) {
+          // oyuna giden adrese sorgu ve # aynen taşınır (?mute, ?touch …)
+          var dest = url + "/" + location.search + location.hash;
+          go.href = dest;
+          return alive(url).then(function (up) {
+            if (up) { location.replace(dest); return; }
+            msg.className = "";
+            msg.textContent = "Sunucu şu an yeniden başlıyor ya da bakımda. Birkaç dakika içinde tekrar dene.";
+            retry.hidden = false;
+            go.hidden = false;
+            go.textContent = "Yine de dene";
+            setTimeout(run, 30000);
+          });
+        });
+      }
+      retry.addEventListener("click", run);
+      run();
+    </script>
+  </body>
+</html>
