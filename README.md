@@ -1,4 +1,4 @@
-# Sönen Ateş · sabit giriş kapısı
+# Hestyra · sabit giriş kapısı
 
 Bu depo yalnız bir yönlendirme sayfasıdır: oyunun güncel (geçici tünel) adresine götürür.
 Adres `target.json` içindedir ve oyun bilgisayarındaki `server/publish-link.sh` tarafından kendiliğinden güncellenir.

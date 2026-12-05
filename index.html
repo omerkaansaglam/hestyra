@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1a140e" />
     <meta name="robots" content="noindex" />
-    <title>Sönen Ateş · Oyna</title>
+    <title>Hestyra · Oyna</title>
     <meta name="description" content="Tarayıcıda Yunan mitolojisi MMORPG'si. Bu bağlantı her zaman oyunun güncel adresine götürür." />
     <link rel="icon" href="icon-192.png" />
     <!--
@@ -32,6 +32,7 @@
       a.btn:focus-visible, button:focus-visible { outline: 2px solid #d9b26a; outline-offset: 3px; }
       .dots::after { content: ""; animation: d 1.2s steps(4) infinite; }
       @keyframes d { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+      .sub { margin-top: -6px; font: italic 13px Georgia, serif; letter-spacing: .08em; color: rgba(217,178,106,.8); }
       [hidden] { display: none !important; }
       @media (prefers-reduced-motion: reduce) { .emb::after, .dots::after { animation: none; } }
     </style>
@@ -39,7 +40,8 @@
   <body>
     <main class="box">
       <span class="emb" aria-hidden="true"></span>
-      <h1>Sönen Ateş</h1>
+      <h1>Hestyra</h1>
+      <p class="sub">Sönen Ateş</p>
       <p id="msg" class="dots">Hellas'a bağlanılıyor</p>
       <a id="go" class="btn" hidden>Oyuna gir</a>
       <button id="retry" type="button" hidden>Yeniden dene</button>
